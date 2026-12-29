@@ -31,9 +31,6 @@ using namespace std;
 #define WRITE_COL(ofs, data) \
 	ofs << right << setw(ALIGNMENT) << data
 
-#define MAX(a,b) (a > b) ? a : b
-#define MIN(a,b) (a < b) ? a : b
-
 /* ================= Data Structures ================== */
 
 typedef double VectorR2[2];
@@ -77,11 +74,11 @@ int main(void)
 	ofstream ofs("motion.dat");
 	if (!ofs) {
 		cerr << "Couldn't open file " << endl;
-		return 0;
+		return -1;
 	}
 
 	/* increments vector, used to store increments for 
-	 * every component of the r vector. */
+	 * the r vector at every dt. */
 	VectorR3 inc = {0.0, 0.0, 0.0};
 
 	int i, j, k;
@@ -99,24 +96,25 @@ int main(void)
 	return 0;
 }
 
-//TODO: refactor break at :94 (?)
+//TODO: refactor break at :120 (?)
 double incrementR3(VectorR3 r, VectorR3 v, VectorR3 inc, double dt)
 {
 	int j, k, sign;
 	for (j = 0; j < 3; j++) {
 	   inc[j] = dt * v[j];
-	   if (EXCEED_BOUNDS(r[j] + inc[j])) {
-	   	// block motion at boundary
+	   if (EXCEED_BOUNDS(r[j] + inc[j])) { /* particle has exceeded bounds */
+	   	/* block motion at boundary */
 	   	sign = (inc[j] < 0) ? -1 : 1;
-		inc[j] = sign * (BOUNDARIES - (abs(r[j])));
+		inc[j] = (double)sign * (BOUNDARIES - (abs(r[j])));
 	   	dt = inc[j] / v[j];
-	   	// recalculate correct increment for other coordinates
+	   	/* recalculate correct increment for other 
+		 * coordinates and exit the cycle */
 	   	for (k = 0; k < 3; k++){
 	   		if (k != j)
 	   			inc[k] = dt * v[k];
 	   	}
 	   	v[j] = -v[j];
-	   	break; 	   
+	   	break;
 	   }
 	}
 	/* adds the increment and set it to zero if the 
