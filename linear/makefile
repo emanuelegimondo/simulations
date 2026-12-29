@@ -13,3 +13,6 @@ run: linear.x
 
 plot: plot_motion.gnuplot
 	gnuplot plot_motion.gnuplot
+
+clean:
+	rm *.x *.o
